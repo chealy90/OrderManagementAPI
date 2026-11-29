@@ -3,6 +3,10 @@ using Microsoft.EntityFrameworkCore;
 using OrderManagementAPI.Models;
 using Microsoft.AspNetCore.Identity;
 using OrderManagementAPI.DTOs;
+using System.IdentityModel.Tokens.Jwt;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
+
 
 
 [Route("api/[controller]")]
@@ -111,9 +115,19 @@ public class UsersController : ControllerBase
     }
 
     // DELETE: api/User/5
+    [Authorize]
     [HttpDelete("{userid}")]
     public async Task<IActionResult> DeleteUser(int? userid)
     {
+        var role = User.FindFirst("Role")?.Value;
+        var tokenId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
+
+        //assistants can delete all, users can only delete their own
+        if (role != "StoreAssistant" && tokenId != userid)
+        {
+            Forbid();
+        }
+
         var user = await _context.Users.FindAsync(userid);
         if (user == null)
         {
