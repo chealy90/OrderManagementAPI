@@ -63,19 +63,54 @@ public class UsersController : ControllerBase
 
     // PUT: api/User/5
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
+    [Authorize]
     [HttpPut("{userid}")]
-    public async Task<IActionResult> PutUser(int? userid, User user)
+    public async Task<ActionResult<UserDTO>> PutUser(int? userid, UserPutReqDTO userDTO)
     {
-        if (userid != user.UserId)
+        if (userid != userDTO.UserId)
         {
             return BadRequest();
         }
 
-        _context.Entry(user).State = EntityState.Modified;
+
+        var role = User.FindFirst("Role")?.Value;
+        var tokenId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
+
+        //assistants can edit all, users can only edit their own
+        if (role != "StoreAssistant" && tokenId != userid)
+        {
+            return Forbid();
+        }
+
+        //_context.Entry(user).State = EntityState.Modified;
+        var user = await _context.Users.FindAsync(userid);
+
+        if (user==null)
+        {
+            return NotFound();
+        }
+
+        user.Address = userDTO.Address;
+        user.Department = userDTO.Department;
+        user.LicencePlate = userDTO.LicencePlate;
+
+
 
         try
         {
             await _context.SaveChangesAsync();
+
+            var returnDTO = new UserDTO
+            {
+                UserId = user.UserId,
+                Username = user.Username,
+                Role = user.Role,
+                Address = user.Address,
+                Department = user.Department,
+                LicencePlate = user.LicencePlate
+            };
+            return returnDTO;
+            
         }
         catch (DbUpdateConcurrencyException)
         {
