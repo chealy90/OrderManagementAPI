@@ -1,4 +1,6 @@
-﻿namespace OrderManagementAPI.Models
+﻿using System.ComponentModel.DataAnnotations.Schema;
+
+namespace OrderManagementAPI.Models
 {
     public class Order : IDeliverable
     {
@@ -9,18 +11,26 @@
         public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem >();
         public ICollection<Item> Items { get; set; } = new List<Item>();
 
-        public Order(int orderId, string deliveryAddress, bool isDelivered)
+        [NotMapped]
+        public Order? DecoratedOrder { get; set; }
+
+        public User? user { get; set; } = null;
+        public int userId { get; set; }
+
+        public Order() { }
+
+        public Order(int userid, string deliveryAddress, bool isDelivered)
         {
-            OrderId = orderId;
+            userId = userid;
             DeliveryAddress = deliveryAddress;
             IsDelivered = isDelivered;
             BaseDeliveryCost = CalculateDeliveryCost();
 
         }
 
-        public Order(int OrderId, string deliveryAddress)
+        public Order(int userid, string deliveryAddress)
         {
-            this.OrderId = OrderId;
+            userId = userid;
             this.DeliveryAddress = deliveryAddress;
             this.IsDelivered = false;
             BaseDeliveryCost = CalculateDeliveryCost();
@@ -29,7 +39,7 @@
         public double CalculateDeliveryCost()
         {
             //minimum is 5, decorators add extra depending on package 
-            if (this.BaseDeliveryCost == null)
+            if (this.BaseDeliveryCost == 0)
             {
                 return 5;
 
