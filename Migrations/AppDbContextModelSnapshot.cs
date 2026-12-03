@@ -53,7 +53,12 @@ namespace OrderManagementAPI.Migrations
                     b.Property<bool>("IsDelivered")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int>("userId")
+                        .HasColumnType("INTEGER");
+
                     b.HasKey("OrderId");
+
+                    b.HasIndex("userId");
 
                     b.ToTable("Orders");
                 });
@@ -106,6 +111,17 @@ namespace OrderManagementAPI.Migrations
                     b.HasKey("UserId");
 
                     b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("OrderManagementAPI.Models.Order", b =>
+                {
+                    b.HasOne("OrderManagementAPI.Models.User", "user")
+                        .WithMany()
+                        .HasForeignKey("userId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("user");
                 });
 
             modelBuilder.Entity("OrderManagementAPI.Models.OrderItem", b =>

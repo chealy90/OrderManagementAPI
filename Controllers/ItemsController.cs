@@ -1,5 +1,8 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using OrderManagementAPI.DTOs;
 using OrderManagementAPI.Models;
 
 [Route("api/[controller]")]
@@ -14,14 +17,23 @@ public class ItemsController : ControllerBase
 
     // GET: api/Item
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<Item>>> GetItem()
+    public async Task<ActionResult<IEnumerable<ItemDTO>>> GetItem()
     {
-        return await _context.Items.ToListAsync();
+        var allItems = await _context.Items.ToListAsync();
+        var allItemsDTOs = allItems.Select(item => new ItemDTO
+        {
+            ItemId = item.ItemId,
+            ItemName = item.ItemName,
+            ItemPrice = item.ItemPrice,
+            Quantity = item.Quantity
+        }).ToList();
+
+        return allItemsDTOs;
     }
 
     // GET: api/Item/5
     [HttpGet("{itemid}")]
-    public async Task<ActionResult<Item>> GetItem(int itemid)
+    public async Task<ActionResult<ItemDTO>> GetItem(int itemid)
     {
         var item = await _context.Items.FindAsync(itemid);
 
@@ -30,24 +42,55 @@ public class ItemsController : ControllerBase
             return NotFound();
         }
 
-        return item;
+        var itemDTO = new ItemDTO
+        {
+            ItemId = item.ItemId,
+            ItemName = item.ItemName,
+            ItemPrice = item.ItemPrice,
+            Quantity = item.Quantity
+        };
+
+        return itemDTO;
     }
 
     // PUT: api/Item/5
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
+    [Authorize]
     [HttpPut("{itemid}")]
-    public async Task<IActionResult> PutItem(int? itemid, Item item)
+    public async Task<ActionResult<ItemDTO>> PutItem(int? itemid, ItemPutReqDTO itemDTO)
     {
-        if (itemid != item.ItemId)
+        if (itemid != itemDTO.ItemId)
         {
             return BadRequest();
         }
 
-        _context.Entry(item).State = EntityState.Modified;
+
+        var role = User.FindFirst("Role")?.Value;
+        if (role != "StoreAssistant")
+        {
+            return StatusCode(403, "Only store assistants can edit items");
+        }
+
+        var item = await _context.Items.FindAsync(itemid);
+        item.ItemName = itemDTO.ItemName;
+        item.ItemPrice = itemDTO.ItemPrice;
+        item.Quantity = itemDTO.Quantity;
+
+
+
+        //_context.Entry(item).State = EntityState.Modified;
 
         try
         {
             await _context.SaveChangesAsync();
+            var itemNewDTO = new ItemDTO
+            {
+                ItemId = item.ItemId,
+                ItemName = item.ItemName,
+                ItemPrice = item.ItemPrice,
+                Quantity = item.Quantity
+            };
+            return itemNewDTO;
         }
         catch (DbUpdateConcurrencyException)
         {
@@ -66,19 +109,45 @@ public class ItemsController : ControllerBase
 
     // POST: api/Item
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
+    [Authorize]
     [HttpPost]
-    public async Task<ActionResult<Item>> PostItem(Item item)
+    public async Task<ActionResult<ItemDTO>> PostItem(Item item)
     {
+        var role = User.FindFirst("Role")?.Value;
+        if (role != "StoreAssistant")
+        {
+            return StatusCode(403, "Only Store Assistants may create items.");
+        }
+
+
         _context.Items.Add(item);
         await _context.SaveChangesAsync();
+        var itemid = item.ItemId;
 
-        return CreatedAtAction("GetItem", new { itemid = item.ItemId }, item);
+        var itemNewDTO = new ItemDTO
+        {
+            ItemId = item.ItemId,
+            ItemName = item.ItemName,
+            ItemPrice = item.ItemPrice,
+            Quantity = item.Quantity
+        };
+        
+
+
+        return CreatedAtAction("GetItem", new { itemid = item.ItemId }, itemNewDTO);
     }
 
     // DELETE: api/Item/5
+    [Authorize]
     [HttpDelete("{itemid}")]
     public async Task<IActionResult> DeleteItem(int? itemid)
     {
+        var role = User.FindFirst("Role")?.Value;
+        if (role != "StoreAssistant")
+        {
+            return StatusCode(403, "Only Store Assistants may delete items.");
+        }
+
         var item = await _context.Items.FindAsync(itemid);
         if (item == null)
         {
