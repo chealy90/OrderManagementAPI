@@ -12,13 +12,18 @@ namespace OrderManagementAPI
                 numItems += item.Quantity;
             }
 
+            if (numItems == 0)
+            {
+                throw new ArgumentException("Order must contain at least one item.");
+            }
+
             if (numItems <= 5)
             {
-                return new SmallParcel(order.userId, order.DeliveryAddress, order.IsDelivered, order);
+                return new SoftPackage(order.userId, order.DeliveryAddress, order.IsDelivered, order);
             }
             else if (numItems <= 10)
             {
-                return new SoftPackage(order.userId, order.DeliveryAddress, order.IsDelivered, order);
+                return new SmallParcel(order.userId, order.DeliveryAddress, order.IsDelivered, order);
             }
             else
             {

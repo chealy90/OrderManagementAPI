@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="../OrderManagementAPI.UnitTests/OrderManagementAPI.UnitTests.csproj" Id="4d5d6968-4bfe-42b8-84ae-9a12685b61c4" />
   <Project Path="OrderManagementAPI.csproj" />
 </Solution>
