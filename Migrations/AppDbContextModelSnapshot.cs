@@ -78,7 +78,7 @@ namespace OrderManagementAPI.Migrations
 
                     b.HasIndex("OrderId");
 
-                    b.ToTable("OrderItem");
+                    b.ToTable("OrderItems");
                 });
 
             modelBuilder.Entity("OrderManagementAPI.Models.User", b =>
@@ -126,21 +126,17 @@ namespace OrderManagementAPI.Migrations
 
             modelBuilder.Entity("OrderManagementAPI.Models.OrderItem", b =>
                 {
-                    b.HasOne("OrderManagementAPI.Models.Item", "Item")
+                    b.HasOne("OrderManagementAPI.Models.Item", null)
                         .WithMany("OrderItems")
                         .HasForeignKey("ItemId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("OrderManagementAPI.Models.Order", "Order")
+                    b.HasOne("OrderManagementAPI.Models.Order", null)
                         .WithMany("OrderItems")
                         .HasForeignKey("OrderId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.Navigation("Item");
-
-                    b.Navigation("Order");
                 });
 
             modelBuilder.Entity("OrderManagementAPI.Models.Item", b =>
