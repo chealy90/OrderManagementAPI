@@ -7,6 +7,7 @@ namespace OrderManagementAPI.Models
         public DbSet<User> Users { get; set; } = null!;
         public DbSet<Item> Items { get; set; } = null!;
         public DbSet<Order> Orders { get; set; } = null!;
+        public DbSet<OrderItem> OrderItems { get; set; } = null;
 
 
         // post tag
